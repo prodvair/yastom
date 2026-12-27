@@ -146,7 +146,7 @@ export default function YandexMap() {
             {status !== 'ready' && (
                 <div className="ymap-fallback">
                     {status === 'loading' && <p>Загрузка карты…</p>}
-                    {status === 'nokey' && <p>Укажите ключ Яндекс.Карт в .env (YANDEX_MAPS_KEY)</p>}
+                    {status === 'nokey' && <p>Карта временно недоступна</p>}
                     {status === 'error' && <p>Не удалось загрузить карту</p>}
                     {status !== 'loading' && clinic.routeUrl && (
                         <a className="btn outline-w sm" href={clinic.routeUrl} target="_blank" rel="noreferrer">

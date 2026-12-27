@@ -1027,19 +1027,6 @@ select {
     flex-shrink: 0;
 }
 
-.adm-settings-note {
-    background: #fbf8f1;
-    border: 1px solid #eadfc6;
-    color: #5d5747;
-}
-
-.adm-settings-note code {
-    background: rgba(0, 0, 0, 0.06);
-    padding: 1px 4px;
-    border-radius: 4px;
-    font-size: 12px;
-}
-
 .adm-channel-head {
     display: flex;
     align-items: flex-start;

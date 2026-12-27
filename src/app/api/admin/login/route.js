@@ -27,7 +27,7 @@ export async function POST(req) {
 
     if (!isAdminConfigured()) {
         return NextResponse.json(
-            { ok: false, error: 'Вход в админку не настроен: задайте ADMIN_PASSWORD в .env' },
+            { ok: false, error: 'Вход в админку не настроен: не задан пароль администратора.' },
             { status: 503 }
         )
     }
