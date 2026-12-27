@@ -1,0 +1,6 @@
+Options -Indexes
+DirectoryIndex index.html
+
+# Чистый адрес для формы: /api/lead -> /api/lead.php
+RewriteEngine On
+RewriteRule ^api/lead/?$ api/lead.php [L]
