@@ -41,13 +41,6 @@ export default function LoginForm({ configured }) {
                     </div>
                 </div>
 
-                {!configured && (
-                    <div className="adm-alert adm-alert-error">
-                        Вход не настроен. Укажите <code>ADMIN_PASSWORD</code> в файле <code>.env</code> и
-                        перезапустите сервер.
-                    </div>
-                )}
-
                 <label className="adm-field">
                     <span className="adm-label">Пароль администратора</span>
                     <input
