@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import FullPriceEditor from './FullPriceEditor'
 
 const clone = (value) => JSON.parse(JSON.stringify(value))
 const isImageUrl = (url) => /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(String(url || ''))
@@ -220,6 +221,7 @@ const TABS = [
     { id: 'doctors', label: 'Врачи' },
     { id: 'gallery', label: 'Галерея' },
     { id: 'prices', label: 'Цены' },
+    { id: 'fullprices', label: 'Полный прайс' },
     { id: 'contacts', label: 'Контакты и карта' },
     { id: 'company', label: 'Реквизиты' },
 ]
@@ -710,8 +712,26 @@ export default function AdminEditor({ initialContent }) {
 
             {tab === 'prices' && (
                 <div className="adm-stack">
+                    <section className="adm-card adm-fp-hint-card">
+                        <div>
+                            <h2>Полный прайс-лист — в отдельном разделе</h2>
+                            <p className="adm-muted">
+                                На главной странице показываются только короткий список и кнопка «Смотреть
+                                весь прайс-лист». Полный список позиций с вкладками и поиском редактируется
+                                во вкладке «Полный прайс», чтобы не перегружать эту форму.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            className="adm-btn adm-btn-ghost adm-btn-sm"
+                            onClick={() => setTab('fullprices')}
+                        >
+                            Открыть полный прайс →
+                        </button>
+                    </section>
+
                     <section className="adm-card">
-                        <h2>Заголовок и прайс-лист</h2>
+                        <h2>Заголовок и прайс-лист на главной</h2>
                         <div className="adm-grid-2">
                             <Field
                                 label="Надзаголовок"
@@ -745,7 +765,7 @@ export default function AdminEditor({ initialContent }) {
                     </section>
 
                     <section className="adm-card">
-                        <h2>Позиции прайса</h2>
+                        <h2>Позиции на главной странице</h2>
                         <ListEditor
                             items={content.prices.items}
                             onChange={(v) => update((c) => (c.prices.items = v))}
@@ -769,6 +789,17 @@ export default function AdminEditor({ initialContent }) {
                         />
                     </section>
                 </div>
+            )}
+
+            {tab === 'fullprices' && (
+                <FullPriceEditor
+                    full={content.prices.full || {}}
+                    onChange={(nextFull) =>
+                        update((c) => {
+                            c.prices.full = nextFull
+                        })
+                    }
+                />
             )}
 
             {tab === 'contacts' && (

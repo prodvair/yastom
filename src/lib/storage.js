@@ -57,6 +57,22 @@ export function normalizeContent(content) {
         Number.isFinite(lat) ? lat : DEFAULT_CONTENT.clinic.coords[0],
         Number.isFinite(lon) ? lon : DEFAULT_CONTENT.clinic.coords[1],
     ]
+    if (!merged.prices.full || typeof merged.prices.full !== 'object') {
+        merged.prices.full = { ...DEFAULT_CONTENT.prices.full }
+    }
+    if (!Array.isArray(merged.prices.full.categories)) {
+        merged.prices.full.categories = []
+    }
+    merged.prices.full.categories = merged.prices.full.categories.filter(
+        (cat) => cat && typeof cat === 'object'
+    )
+    for (const cat of merged.prices.full.categories) {
+        if (!Array.isArray(cat.groups)) cat.groups = []
+        cat.groups = cat.groups.filter((group) => group && typeof group === 'object')
+        for (const group of cat.groups) {
+            if (!Array.isArray(group.items)) group.items = []
+        }
+    }
     return merged
 }
 

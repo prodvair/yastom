@@ -1,6 +1,8 @@
 // Значения по умолчанию. В продакшене контент хранится в data/site.json и
 // редактируется через админку (/admin). Недостающие поля подставляются отсюда.
 
+import { DEFAULT_PRICE_CATEGORIES } from './fullPrice.js'
+
 export const DEFAULT_CONTENT = {
     meta: {
         title: 'ЯР Стоматология',
@@ -125,6 +127,13 @@ export const DEFAULT_CONTENT = {
         lead: 'Актуальный прайс-лист на все виды стоматологических услуг. Подробную информацию уточняйте у администратора.',
         downloadUrl: '/docs/price.xlsx',
         downloadLabel: 'Скачать прайс-лист ↓',
+        full: {
+            title: 'Полный прайс-лист',
+            buttonLabel: 'Смотреть весь прайс-лист',
+            searchPlaceholder: 'Поиск по названию или коду услуги',
+            note: 'Цены указаны в рублях. Информация на сайте не является публичной офертой.',
+            categories: DEFAULT_PRICE_CATEGORIES,
+        },
         items: [
             { name: '3D снимок для пациентов', price: 'бесплатно', sale: false },
             { name: 'Профессиональная чистка', price: '3 990 ₽', sale: true },

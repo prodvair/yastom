@@ -4,5 +4,5 @@ dist
 .DS_Store
 *.local
 .env
-data
+/data
 beget-bundle.tgz
