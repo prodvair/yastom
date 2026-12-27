@@ -1,15 +1,29 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import { loadYandexMaps } from '../../utils/loadYandexMaps'
-import { CLINIC } from '../../data/content'
+import { useSite } from '../SiteContentProvider'
 
 export default function YandexMap() {
+    const site = useSite()
+    const clinic = site.clinic || {}
+    const apiKey = site.runtime?.yandexMapsKey || ''
+    const lat = Number(clinic.coords?.[0])
+    const lon = Number(clinic.coords?.[1])
+    const zoom = Number(clinic.zoom) || 16
+    const coordsValid = Number.isFinite(lat) && Number.isFinite(lon)
+    const coords = [lat, lon]
+
     const ref = useRef(null)
     const [status, setStatus] = useState('loading') // loading | ready | nokey | error
 
     useEffect(() => {
-        const apiKey = import.meta.env.VITE_YANDEX_MAPS_KEY
         if (!apiKey) {
             setStatus('nokey')
+            return
+        }
+        if (!coordsValid) {
+            setStatus('error')
             return
         }
 
@@ -17,7 +31,7 @@ export default function YandexMap() {
         let cancelled = false
 
         loadYandexMaps(apiKey)
-            .then(async ymaps3 => {
+            .then(async (ymaps3) => {
                 const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapMarker, YMapControls } = ymaps3
                 const { YMapZoomControl } = await ymaps3.import('@yandex/ymaps3-controls@0.0.1')
                 if (cancelled || !ref.current) return
@@ -26,7 +40,7 @@ export default function YandexMap() {
                 const touch = window.matchMedia('(pointer: coarse)').matches
 
                 map = new YMap(ref.current, {
-                    location: { center: CLINIC.coords, zoom: CLINIC.zoom },
+                    location: { center: coords, zoom },
                     theme: 'dark',
                     behaviors: touch ? ['pinchZoom'] : ['drag', 'pinchZoom', 'dblClick'],
                 })
@@ -113,7 +127,7 @@ export default function YandexMap() {
                 pin.className = 'ymap-pin'
                 pin.innerHTML =
                     '<span class="ymap-pin__dot"></span><span class="ymap-pin__label">ЯР Стоматология</span>'
-                map.addChild(new YMapMarker({ coordinates: CLINIC.coords }, pin))
+                map.addChild(new YMapMarker({ coordinates: coords }, pin))
 
                 map.addChild(new YMapControls({ position: 'right' }).addChild(new YMapZoomControl({})))
                 setStatus('ready')
@@ -124,7 +138,7 @@ export default function YandexMap() {
             cancelled = true
             if (map) map.destroy()
         }
-    }, [])
+    }, [apiKey, coordsValid, lat, lon, zoom])
 
     return (
         <div className="map-box">
@@ -132,10 +146,10 @@ export default function YandexMap() {
             {status !== 'ready' && (
                 <div className="ymap-fallback">
                     {status === 'loading' && <p>Загрузка карты…</p>}
-                    {status === 'nokey' && <p>Укажите ключ Яндекс.Карт в .env (VITE_YANDEX_MAPS_KEY)</p>}
+                    {status === 'nokey' && <p>Укажите ключ Яндекс.Карт в .env (YANDEX_MAPS_KEY)</p>}
                     {status === 'error' && <p>Не удалось загрузить карту</p>}
-                    {status !== 'loading' && (
-                        <a className="btn outline-w sm" href={CLINIC.routeUrl} target="_blank" rel="noreferrer">
+                    {status !== 'loading' && clinic.routeUrl && (
+                        <a className="btn outline-w sm" href={clinic.routeUrl} target="_blank" rel="noreferrer">
                             Открыть в Яндекс Картах
                         </a>
                     )}

@@ -1,21 +1,29 @@
-import { DOCS_URL, NAV, PHONE_NUMBERS } from '../../data/content'
+'use client'
+
+import { useSite } from '../SiteContentProvider'
 import Logo from '../ui/Logo'
 
 export default function Footer() {
+    const site = useSite()
+    const nav = site.nav || []
+    const phones = site.phones || []
+    const docs = site.docs || []
+    const footer = site.footer || {}
+
     return (
         <footer className="dark foot">
             <div className="wrap">
                 <div className="row">
                     <Logo />
                     <nav>
-                        {NAV.slice(0, 5).map(([t, h]) => (
-                            <a key={t} href={h}>
-                                {t}
+                        {nav.slice(0, 5).map(({ label, href }) => (
+                            <a key={`${label}-${href}`} href={href}>
+                                {label}
                             </a>
                         ))}
                     </nav>
                     <div className="tel">
-                        {PHONE_NUMBERS.map(p => (
+                        {phones.map((p) => (
                             <a key={p.number} href={`tel:${p.number}`}>
                                 {p.label}
                             </a>
@@ -24,14 +32,17 @@ export default function Footer() {
                 </div>
                 <div className="copy">
                     <span>
-                        Информация на сайте не является публичной офертой.
+                        {(footer.disclaimer || '').split('\n').map((line, i) => (
+                            <span key={i}>
+                                {line}
+                                <br />
+                            </span>
+                        ))}
                         <br />
-                        Имеются противопоказания. Необходима консультация специалиста
-                        <br />
-                        <br />© 2026 ЯР Стоматология. Все права защищены.
+                        {footer.copyright}
                     </span>
                     <div className="docs">
-                        {DOCS_URL.map((doc, i) => (
+                        {docs.map((doc) => (
                             <span key={doc.name}>
                                 <br />
                                 <a href={doc.url} target="_blank" rel="noreferrer">

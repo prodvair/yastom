@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useCallback } from 'react'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
@@ -17,7 +19,7 @@ import GalleryModal from './components/modals/GalleryModal'
 export default function App() {
     const [modal, setModal] = useState(null) // { type: "call" | "doctor" | "license", index? }
     const close = useCallback(() => setModal(null), [])
-    const book = name => setModal({ type: 'call', props: { docktorName: name } })
+    const book = useCallback(name => setModal({ type: 'call', props: { docktorName: name } }), [])
 
     return (
         <div id="top" lang="ru">

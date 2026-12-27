@@ -1,18 +1,24 @@
+'use client'
+
 import { useState, useEffect } from 'react'
 import { useActiveSection } from '../../hooks/useActiveSection'
-import { NAV, PHONE_NUMBERS } from '../../data/content'
+import { useSite } from '../SiteContentProvider'
 import Logo from '../ui/Logo'
 import MobileMenu from './MobileMenu'
 
-const NAV_IDS = NAV.map(([, href]) => href.slice(1))
-
 export default function Header({ onBook }) {
+    const site = useSite()
+    const nav = site.nav || []
+    const phones = site.phones || []
     const [menu, setMenu] = useState(false)
-    const [active, select] = useActiveSection(NAV_IDS)
+
+    const navIds = nav.map((item) => String(item.href || '').replace(/^#/, '')).filter(Boolean)
+    const sectionIds = navIds.length ? navIds : ['top']
+    const [active, select] = useActiveSection(sectionIds)
 
     useEffect(() => {
         document.body.style.overflow = menu ? 'hidden' : ''
-        const onKey = e => e.key === 'Escape' && setMenu(false)
+        const onKey = (e) => e.key === 'Escape' && setMenu(false)
         const mq = window.matchMedia('(min-width: 961px)')
         const onMq = () => mq.matches && setMenu(false)
         document.addEventListener('keydown', onKey)
@@ -24,30 +30,32 @@ export default function Header({ onBook }) {
         }
     }, [menu])
 
+    const primaryPhone = phones[0]?.number
+
     return (
         <>
             <header className="header">
                 <div className="wrap row">
                     <Logo />
                     <nav>
-                        {NAV.map(([t, h]) => {
-                            const id = h.slice(1)
+                        {nav.map(({ label, href }) => {
+                            const id = String(href || '').replace(/^#/, '')
                             return (
                                 <a
-                                    key={t}
-                                    href={h}
+                                    key={`${label}-${href}`}
+                                    href={href}
                                     className={id === active ? 'active' : ''}
                                     aria-current={id === active ? 'location' : undefined}
                                     onClick={() => select(id)}
                                 >
-                                    {t}
+                                    {label}
                                 </a>
                             )
                         })}
                     </nav>
                     <div className="head-right">
                         <div className="tel">
-                            {PHONE_NUMBERS.map(p => (
+                            {phones.map((p) => (
                                 <a key={p.number} href={`tel:${p.number}`}>
                                     {p.label}
                                 </a>
@@ -56,18 +64,20 @@ export default function Header({ onBook }) {
                         <button className="btn gold-bg sm book" onClick={() => onBook()}>
                             Записаться
                         </button>
-                        <a className="tel-ico" href="tel:+79662556401" aria-label="Позвонить">
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                            >
-                                <path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-                            </svg>
-                        </a>
+                        {primaryPhone && (
+                            <a className="tel-ico" href={`tel:${primaryPhone}`} aria-label="Позвонить">
+                                <svg
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                >
+                                    <path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+                                </svg>
+                            </a>
+                        )}
                         <button
                             className={'burger' + (menu ? ' on' : '')}
                             onClick={() => setMenu(!menu)}

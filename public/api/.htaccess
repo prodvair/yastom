@@ -1,5 +1,0 @@
-Options -Indexes
-# Служебные файлы недоступны из браузера (PHP их подключает с диска)
-<FilesMatch "^(config(\.example)?\.php|lib\.php|.*\.(log|jsonl))$">
-    Require all denied
-</FilesMatch>

@@ -1,10 +1,15 @@
-import { useRef, useState } from 'react'
-import { SERVICES, DOCS_URL } from '../../data/content'
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { useSite } from '../SiteContentProvider'
 import { maskPhone } from '../../utils/maskPhone'
 
-const API_URL = import.meta.env.VITE_API_URL || "";
+export default function LeadForm({ defaultService, docktorName, onDone, title, subtitle }) {
+    const site = useSite()
+    const apiUrl = site.runtime?.apiUrl || ''
+    const services = site.services?.items || []
+    const docs = site.docs || []
 
-export default function LeadForm({ defaultService, docktorName, onDone, title, subtitle } ) {
     const [name, setName] = useState('')
     const [phone, setPhone] = useState('')
     const [service, setService] = useState(defaultService ?? '')
@@ -16,7 +21,13 @@ export default function LeadForm({ defaultService, docktorName, onDone, title, s
     const [website, setWebsite] = useState('') // honeypot: боты заполняют, люди не видят
     const timer = useRef(null)
 
-    const submit = async e => {
+    useEffect(() => {
+        setService(defaultService ?? '')
+    }, [defaultService])
+
+    useEffect(() => () => clearTimeout(timer.current), [])
+
+    const submit = async (e) => {
         e.preventDefault()
         if (name.trim().length < 2) return setErr('Укажите имя')
         if (phone.replace(/\D/g, '').length < 11) return setErr('Введите телефон полностью')
@@ -24,10 +35,19 @@ export default function LeadForm({ defaultService, docktorName, onDone, title, s
         setErr('')
         setLoading(true)
         try {
-            const res = await fetch(`${API_URL}/api/lead`, {
+            const res = await fetch(`${apiUrl}/api/lead`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name: name.trim(), docktorName, phone, service, ads, agree, website, source: title }),
+                body: JSON.stringify({
+                    name: name.trim(),
+                    docktorName,
+                    phone,
+                    service,
+                    ads,
+                    agree,
+                    website,
+                    source: title,
+                }),
             })
             const data = await res.json().catch(() => ({}))
             if (!res.ok || !data.ok) throw new Error(data.error || 'Не удалось отправить заявку. Попробуйте позже.')
@@ -71,42 +91,50 @@ export default function LeadForm({ defaultService, docktorName, onDone, title, s
         )
     }
 
+    const privacyDoc = docs[0]
+    const consentDoc = docs[1] || docs[0]
+
     return (
         <form onSubmit={submit} noValidate>
             <h3>{title}</h3>
             <p className="sub">{subtitle}</p>
-            <input placeholder="Ваше имя" value={name} onChange={e => setName(e.target.value)} autoComplete="name" />
+            <input placeholder="Ваше имя" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
             <input
                 placeholder="+7 (___) ___-__-__"
                 inputMode="tel"
                 value={phone}
-                onChange={e => setPhone(maskPhone(e.target.value))}
+                onChange={(e) => setPhone(maskPhone(e.target.value))}
                 autoComplete="tel"
             />
             {!defaultService && (
-                <select value={service} onChange={e => setService(e.target.value)}>
+                <select value={service} onChange={(e) => setService(e.target.value)}>
                     <option value="">Выберите услугу</option>
-                    {SERVICES.map(({ title }) => (
-                        <option key={title}>{title}</option>
+                    {services.map(({ title: serviceTitle }, i) => (
+                        <option key={`${serviceTitle}-${i}`}>{serviceTitle}</option>
                     ))}
                 </select>
             )}
             <label className="chk">
-                <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />
+                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
                 <div className="checkbox"></div>
                 <span>
                     Я принимаю{' '}
-                    <a href={DOCS_URL[0].url} target="_blank" rel="noreferrer" className="gold">
-                        политику конфиденциальности
-                    </a> и{' '}
-                    <a href={DOCS_URL[1].url} target="_blank" rel="noreferrer" className="gold">
-                        политику обработки персональных данных
-                    </a>
+                    {privacyDoc && (
+                        <a href={privacyDoc.url} target="_blank" rel="noreferrer" className="gold">
+                            политику конфиденциальности
+                        </a>
+                    )}
+                    {privacyDoc && consentDoc && ' и '}
+                    {consentDoc && (
+                        <a href={consentDoc.url} target="_blank" rel="noreferrer" className="gold">
+                            политику обработки персональных данных
+                        </a>
+                    )}
                     .
                 </span>
             </label>
             <label className="chk">
-                <input type="checkbox" checked={ads} onChange={e => setAds(e.target.checked)} />
+                <input type="checkbox" checked={ads} onChange={(e) => setAds(e.target.checked)} />
                 <div className="checkbox"></div>
                 <span>Я соглашаюсь принимать рекламные рассылки.</span>
             </label>
@@ -117,7 +145,7 @@ export default function LeadForm({ defaultService, docktorName, onDone, title, s
                 autoComplete="off"
                 aria-hidden="true"
                 value={website}
-                onChange={e => setWebsite(e.target.value)}
+                onChange={(e) => setWebsite(e.target.value)}
             />
             {err && (
                 <p className="err" role="alert">
