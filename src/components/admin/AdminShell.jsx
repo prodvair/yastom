@@ -22,6 +22,7 @@ export default function AdminShell({ children }) {
     const links = [
         { href: '/admin', label: 'Контент сайта' },
         { href: '/admin/leads', label: 'Заявки' },
+        { href: '/admin/settings', label: 'Почта и боты' },
     ]
 
     return (

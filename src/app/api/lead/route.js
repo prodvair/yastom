@@ -1,16 +1,11 @@
 import { NextResponse } from 'next/server'
-import { createMailer } from '@/lib/mail'
 import { validateLead } from '@/lib/validate'
 import { addLead } from '@/lib/storage'
+import { getSettings } from '@/lib/settings'
+import { sendLeadNotifications } from '@/lib/notify'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
-
-const mailer = (globalThis.__yarMailer ||= createMailer(process.env))
-
-if (!mailer.ready) {
-    console.warn(`[mail] почта не настроена, не хватает: ${mailer.missing.join(', ')}`)
-}
 
 // Простой in-memory лимитер: не больше 5 заявок за 10 минут с одного IP.
 const buckets = (globalThis.__yarLeadLimiter ||= new Map())
@@ -83,13 +78,20 @@ export async function POST(req) {
         )
     }
 
-    if (mailer.ready) {
-        try {
-            await mailer.sendLead(value)
-        } catch (e) {
-            // Заявка уже сохранена в админке — письмо не критично.
-            console.error('[mail] ошибка отправки:', e.message)
+    // Заявка уже сохранена в админке — ошибки уведомлений не влияют на ответ.
+    try {
+        const settings = await getSettings()
+        const results = await sendLeadNotifications(value, settings)
+        for (const result of results) {
+            if (result.status === 'error') {
+                console.error(`[notify] ${result.channel}: ${result.message}`)
+            }
         }
+        if (!results.some((r) => r.status === 'sent' || r.status === 'error')) {
+            console.warn('[notify] уведомления не отправлены: ни один канал не настроен или все выключены')
+        }
+    } catch (e) {
+        console.error('[notify] ошибка отправки уведомлений:', e.message)
     }
 
     return withCors(NextResponse.json({ ok: true, id: saved.id }))
